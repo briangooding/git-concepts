@@ -1,6 +1,6 @@
 # Git Field Guide
 
-A hands-on web app for learning Git and GitHub on Windows. Every command is explained piece by piece and shows the output you should expect. Words with a dotted underline open a plain-language definition when you click them.
+Learn Git and GitHub on Windows with every command explained piece by piece
 
 ## Live
 https://briangooding.github.io/git-concepts/
