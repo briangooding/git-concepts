@@ -59,6 +59,15 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
 };
 
+/* ---------------- Light / dark switch ---------------- */
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#0f141a" : "#0d7568";
+  $$(".themeBtn").forEach(b => { b.textContent = t === "dark" ? "☀ Light" : "☾ Dark"; b.setAttribute("aria-label", `Switch to ${t === "dark" ? "light" : "dark"} mode`); });
+}
+setTheme(document.documentElement.dataset.theme);
+$$(".themeBtn").forEach(b => b.addEventListener("click", () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; setTheme(t); store.set("gfg-theme", t); }));
+
 /* ---------------- Navigation ---------------- */
 // Every page in the list. Pages in the "Reference" group are for looking things up, so they have no number and can't be "done".
 const chapters = $$("section.ch").map(s => ({id: s.id.slice(3), title: s.dataset.title, grp: s.dataset.grp, el: s}));

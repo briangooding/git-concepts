@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Git Field Guide</title>
 <meta name="description" content="Learn Git and GitHub on Windows step by step: every command explained piece by piece, a clickable glossary, and a practice terminal that runs in your browser.">
-<meta name="theme-color" content="#0d7568" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0d7568">
+<script>/* Set the saved theme before the page draws, so dark mode doesn't flash white. Light is the default. */
+try{ if (localStorage.getItem("gfg-theme") === '"dark"') document.documentElement.dataset.theme = "dark" }catch(e){}</script>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,11 +22,13 @@
 <div class="topbar">
   <button class="btn small" id="menuBtn" aria-label="Open chapter list">☰ Chapters</button>
   <b>Git Field Guide</b><span class="cur" id="curTitle"></span>
+  <button class="btn small themeBtn" type="button"></button>
 </div>
 
 <div class="app">
 <nav class="rail" id="rail" aria-label="Chapters">
   <p class="brand">Git Field Guide<small>git + github on windows</small></p>
+  <button class="btn small themeBtn" type="button"></button>
   <div class="progress"><span id="progTxt">0 of 0 chapters done</span><div class="bar"><i id="progBar"></i></div></div>
   <ul class="nav" id="nav"></ul>
 </nav>

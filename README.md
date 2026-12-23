@@ -10,6 +10,7 @@ https://briangooding.github.io/git-concepts/
 - **Progress:** marking a chapter done opens the next one, confirms it at the top of the page, and ticks it in the chapter list
 - **Sandbox:** a simulated terminal in the browser, with live panels for your files, the staging area, your local commits and GitHub, plus a guided exercise
 - **Cheat sheet** and a searchable **glossary**
+- **Light/dark switch:** light by default, and your choice is remembered
 - **Installable and works offline**
 
 Audience: Windows 10 and 11 users only. All instructions assume Git for Windows, with commands typed into Git Bash.

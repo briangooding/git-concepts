@@ -1,6 +1,7 @@
 /* Layout: a field manual. Fixed chapter rail on the left, one chapter at a time on the right,
    commands shown as terminal strips with a piece-by-piece breakdown underneath. */
 :root{
+  color-scheme:light;
   --bg:#f4f6f8; --surface:#ffffff; --sunk:#eaeef2; --ink:#16202a; --muted:#566373; --line:#d8dee6;
   --accent:#0d7568; --accent-soft:#d8efeb;
   --stage:#a8660f; --stage-soft:#f8ead2;
@@ -11,11 +12,6 @@
   --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0f141a; --surface:#161c24; --sunk:#1c2430; --ink:#e3e9ef; --muted:#9aa7b6; --line:#2a3340;
-  --accent:#4cc3ae; --accent-soft:#16332f; --stage:#e3a64a; --stage-soft:#3a2a12;
-  --remote:#ab98f5; --remote-soft:#2a2446; --danger:#ff8a73; --danger-soft:#3d1d17;
-  --term-bg:#0a0e13; color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#0f141a; --surface:#161c24; --sunk:#1c2430; --ink:#e3e9ef; --muted:#9aa7b6; --line:#2a3340;
   --accent:#4cc3ae; --accent-soft:#16332f; --stage:#e3a64a; --stage-soft:#3a2a12;
@@ -115,6 +111,9 @@ tr:last-child td{border-bottom:0}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 .btn.small{padding:6px 10px;font-size:.82rem}
+.themeBtn{white-space:nowrap;flex:none}
+.rail .themeBtn{margin-top:12px}
+.topbar .themeBtn{margin-left:auto}
 #doneBtn{flex:1 0 100%;justify-content:center;padding-block:14px;font-size:1rem}
 #nextBtn{margin-left:auto}
 .linkbtn{font:inherit;font-size:.88rem;color:var(--accent);background:none;border:0;padding:6px;text-decoration:underline;cursor:pointer}
@@ -219,3 +218,6 @@ img{max-width:100%}
 .howto .cmds .hint{margin-left:0}
 .howto .stuck{color:var(--muted)}
 #tasks > li.done .howto{opacity:.75}
+.topbar #menuBtn{flex:none;white-space:nowrap}
+/* narrow phones: the chapter name matters more than the guide's name in the top bar */
+@media (max-width:560px){ .topbar b{display:none} }

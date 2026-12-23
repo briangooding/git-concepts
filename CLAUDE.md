@@ -17,7 +17,7 @@ Git Field Guide: a static web app for learning Git and GitHub, with step-by-step
 ### Files
 
 - `index.html`: page structure and all lesson content. Each chapter is a `<section class="ch" id="ch-<name>">`. Glossary terms in the text are `<button class="t" data-t="<key>">`.
-- `css/styles.css`: styles. Colors are tokens on `:root`, redefined for dark mode.
+- `css/styles.css`: styles. Colors are tokens on `:root`, redefined for dark mode under `:root[data-theme="dark"]`. Light is the default; the switch saves the choice in localStorage.
 - `js/app.js`: navigation (hash routing), glossary data (`G`), cheat sheet data (`CHEAT`), popovers, progress tracking (localStorage), service-worker registration.
 - `js/sandbox.js`: the simulated Git (state object `st`, one function per git subcommand), the panel rendering and the guided exercise (`TASKS`).
 - `sw.js`: offline cache. **Bump `VERSION` whenever you change cached files.**
