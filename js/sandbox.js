@@ -339,6 +339,7 @@ function doMerge(theirs, label){
     st.flags.conflict = true;
     return;
   }
+  if (!label.startsWith("origin/")) st.flags.mergeCommit = true;
   commit(["-m", `Merge branch '${label}'`]);
   print("Merge made by the 'ort' strategy.");
 }
@@ -465,7 +466,8 @@ function renderGraph(){
     svg += x1 === x2 ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${colors[lane[p]%5]}" stroke-width="2"/>`
       : `<path d="M${x1} ${y1} C ${x1} ${y1+rowH*.8}, ${x2} ${y2-rowH*.8}, ${x2} ${y2}" fill="none" stroke="${colors[Math.max(lane[id],lane[p])%5]}" stroke-width="2"/>`;
   }));
-  let w = 340;
+  const avail = $("#vGraph").clientWidth || 340;
+  let w = Math.min(340, avail);
   ids.forEach(id => {
     const c = st.commits[id], x = lx[lane[id]];
     const isHead = id === headId();
@@ -477,7 +479,9 @@ function renderGraph(){
       svg += `<rect x="${tx}" y="${y[id]-9}" width="${wd}" height="18" rx="9" fill="${isO ? "var(--remote-soft)" : "var(--accent-soft)"}"/><text x="${tx+6}" y="${y[id]+4}" fill="${isO ? "var(--remote)" : "var(--accent)"}" font-weight="500">${esc(d)}</text>`;
       tx += wd + 5;
     });
-    const msg = c.msg.length > 34 ? c.msg.slice(0,33)+"…" : c.msg;
+    // fit the message to the panel: on a phone there may be room for only a few characters
+    const room = Math.max(10, Math.min(34, Math.floor((avail - tx - 12) / 6.6)));
+    const msg = c.msg.length > room ? c.msg.slice(0, room-1)+"…" : c.msg;
     svg += `<text x="${tx+2}" y="${y[id]+4}" fill="var(--ink)" style="font-family:var(--f-body);font-size:12.5px">${esc(msg)}</text>`;
     w = Math.max(w, tx + msg.length*6.6 + 12);
   });
@@ -516,6 +520,17 @@ const TASKS = [
   ["Connect GitHub as a remote", `git remote add origin ${REMOTE_URL}`, () => !!st.remote],
   ["Push main to GitHub", "git push -u origin main", () => !!(st.remote && st.remote.branches.main)],
   ["Click “Simulate a teammate pushing,” then pull their work", "git pull", () => st.flags.pulled],
+  ["Bonus: split the history in two, then join it", null, () => st.flags.mergeCommit, null, {
+    why: "Earlier, main had no new commits of its own, so merging just slid its label forward (a fast-forward). Here both branches get a commit, so Git has to tie the two lines together with a merge commit. Watch the Local repository panel: the line splits, then rejoins. Different files on each side means no conflict.",
+    steps: [
+      ["Start on main with everything committed. git status should say “working tree clean.”", ["git switch main", "git status"]],
+      ["Create a branch and commit a new file on it.", ["git switch -c tea", 'echo "Earl Grey" > tea.txt', "git add tea.txt", 'git commit -m "Add tea"']],
+      ["Go back to main and commit a different file there. Now the history has split into two lines.", ["git switch main", 'echo "Espresso" > coffee.txt', "git add coffee.txt", 'git commit -m "Add coffee"']],
+      ["Look at the graph. Two lines run side by side from the same starting commit.", ["git log --oneline --all"]],
+      ["Merge the branch into main. Git makes a merge commit with two parents, and the lines join.", ["git merge tea"]],
+    ],
+    stuck: "Stuck partway through? Reset sandbox (top of the terminal) starts over completely.", abort: false,
+  }],
   ["Bonus: cause and resolve a merge conflict", null, () => st.flags.conflict && st.flags.resolved, null, {
     why: "A conflict happens when two branches change the same lines in different ways. Git can't choose for you, so it stops and asks. Here you'll set one up on purpose.",
     steps: [
@@ -543,7 +558,7 @@ function renderTasks(){
       extra = `<details class="howto" data-i="${i}"${openHelp.has(i) ? " open" : ""}><summary>Show me how</summary>
         <p>${esc(help.why)}</p>
         <ol>${help.steps.map(([txt, cmds]) => `<li>${esc(txt)}<span class="cmds">${cmds.map(hint).join("")}</span></li>`).join("")}</ol>
-        <p class="stuck">${esc(help.stuck)} ${hint("git merge --abort")}</p></details>`;
+        <p class="stuck">${esc(help.stuck)} ${help.abort === false ? "" : hint("git merge --abort")}</p></details>`;
     }
     return `<li class="${cls}"><span class="ck" aria-hidden="true"></span><span class="tx"><span class="tt">${esc(t)}</span>${cmd ? " " + hint(cmd) : ""}${cmd2 ? " " + hint(cmd2) : ""}${extra}</span></li>`;
   }).join("");
@@ -576,6 +591,8 @@ $("#sbReset").onclick = e => {
 function welcome(){
   note("Welcome. This terminal pretends to be a fresh, empty folder called project. Follow the guided exercise below, or type help. The panels on the right show where your changes live after every command.");
 }
+
+let rzT; addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(renderGraph, 150); });
 
 /* ---------------- Boot ---------------- */
 buildNav(); renderGloss(); welcome(); render(); show();
