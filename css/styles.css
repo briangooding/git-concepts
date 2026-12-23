@@ -40,12 +40,12 @@ p code,li code,td code,dd code,.tip code,.warn code,.why code{background:var(--s
 .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
 .nav{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .nav .grp{font:500 .7rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:14px 10px 6px}
-.nav a{display:grid;grid-template-columns:26px 1fr 16px;align-items:center;gap:4px;padding:7px 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:.93rem}
+.nav a{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:4px;padding:7px 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:.93rem}
 .nav a:hover{background:var(--sunk)}
 .nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.nav .n{font:500 .75rem var(--f-mono);color:var(--muted)}
-.nav .ok{color:var(--accent);font-size:.8rem;visibility:hidden}
-.nav a.done .ok{visibility:visible}
+.nav .n{font:500 .75rem/22px var(--f-mono);color:var(--muted);width:22px;height:22px;text-align:center;border-radius:50%}
+.nav a.done .n{background:var(--accent);color:var(--surface);font-weight:700}
+.nav .ok{color:var(--accent);font-size:.75rem;font-weight:600}
 
 main{min-width:0;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .ch{max-width:780px;margin:0 auto}
@@ -115,6 +115,21 @@ tr:last-child td{border-bottom:0}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 .btn.small{padding:6px 10px;font-size:.82rem}
+#doneBtn{flex:1 0 100%;justify-content:center;padding-block:14px;font-size:1rem}
+#nextBtn{margin-left:auto}
+.linkbtn{font:inherit;font-size:.88rem;color:var(--accent);background:none;border:0;padding:6px;text-decoration:underline;cursor:pointer}
+.donebar{flex:1 0 100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;padding:8px 14px;border-radius:8px;background:var(--accent-soft)}
+.donebar b,.donetag{color:var(--accent)}
+
+/* top of every chapter: where you are, and the "chapter completed" message */
+.chtop{margin-bottom:28px}
+.pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.pager #topPrev{grid-column:1;justify-self:start}
+.pager .pos{grid-column:2;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;font-size:.88rem;color:var(--muted)}
+.pager #topNext{grid-column:3;justify-self:end}
+.donetag{font-weight:600}
+.flash{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin-bottom:18px;padding:12px 14px;border:1.5px solid var(--accent);border-radius:10px;background:var(--accent-soft);font-size:.94rem;line-height:1.45}
+.flash .tick{width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:var(--accent);color:var(--surface);font-weight:700}
 
 /* glossary page */
 .gloss{display:grid;gap:0;margin-top:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}

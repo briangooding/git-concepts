@@ -7,6 +7,7 @@ https://briangooding.github.io/git-concepts/
 
 ## What it does
 - **11 chapters:** how Git thinks, setup, starting a repository, the daily loop, history, branches, push and pull, pull requests, undoing mistakes, merge conflicts, and `.gitignore`
+- **Progress:** marking a chapter done opens the next one, confirms it at the top of the page, and ticks it in the chapter list
 - **Sandbox:** a simulated terminal in the browser, with live panels for your files, the staging area, your local commits and GitHub, plus a guided exercise
 - **Cheat sheet** and a searchable **glossary**
 - **Installable and works offline**

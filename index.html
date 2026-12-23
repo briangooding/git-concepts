@@ -31,6 +31,14 @@
 </nav>
 
 <main id="main">
+<div class="chtop ch" id="chtop">
+  <div class="flash" id="flash" role="status" tabindex="-1" hidden></div>
+  <div class="pager">
+    <a class="btn small" id="topPrev" href="#">←<span> Previous</span></a>
+    <span class="pos"><span id="posTxt"></span><span class="donetag" id="posDone" hidden>✓ Completed</span></span>
+    <a class="btn small" id="topNext" href="#"><span>Next </span>→</a>
+  </div>
+</div>
 
 <!-- ============ 1 ============ -->
 <section class="ch" id="ch-start" data-title="How Git thinks" data-grp="Foundations">
@@ -766,9 +774,10 @@ desktop.ini
 </section>
 
 <div class="chfoot ch" id="chfoot">
+  <button class="btn primary" id="doneBtn" type="button">Mark chapter done</button>
+  <div class="donebar" id="doneBar" hidden><span><b>✓ Chapter completed</b></span><button class="linkbtn" id="undoneBtn" type="button">Mark as not done</button></div>
   <a class="btn" id="prevBtn" href="#">← Previous</a>
-  <button class="btn" id="doneBtn" type="button">Mark chapter done</button>
-  <a class="btn primary" id="nextBtn" href="#">Next →</a>
+  <a class="btn" id="nextBtn" href="#">Next →</a>
 </div>
 </main>
 </div>

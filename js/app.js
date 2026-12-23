@@ -60,18 +60,36 @@ const store = {
 };
 
 /* ---------------- Navigation ---------------- */
+// Every page in the list. Pages in the "Reference" group are for looking things up, so they have no number and can't be "done".
 const chapters = $$("section.ch").map(s => ({id: s.id.slice(3), title: s.dataset.title, grp: s.dataset.grp, el: s}));
+const lessons = chapters.filter(c => c.grp !== "Reference");
+lessons.forEach((c, i) => c.num = i + 1);
 let done = new Set(store.get("gfg-done", []));
+let flash = null; // id of the chapter just completed; shown once, on the page you land on
+const doneCount = () => lessons.filter(c => done.has(c.id)).length;
+const label = c => c.num ? `${c.num}. ${c.title}` : c.title;
+// Where "Mark done" goes: the next chapter; after the last one, the first chapter not done yet (if any).
+function afterDone(c){ return lessons[c.num] || lessons.find(x => x !== c && !done.has(x.id)) || null; }
+
 function buildNav(){
-  let html = "", lastG = "", n = 0;
+  let html = "", lastG = "";
   for (const c of chapters){
-    n++;
     if (c.grp !== lastG){ html += `<li class="grp">${esc(c.grp)}</li>`; lastG = c.grp; }
-    html += `<li><a href="#${c.id}" data-id="${c.id}" class="${done.has(c.id) ? "done" : ""}"><span class="n">${String(n).padStart(2,"0")}</span><span>${esc(c.title)}</span><span class="ok">✓</span></a></li>`;
+    const d = c.num && done.has(c.id);
+    html += `<li><a href="#${c.id}" data-id="${c.id}" class="${d ? "done" : ""}"><span class="n" aria-hidden="true">${d ? "✓" : c.num || "·"}</span><span>${esc(c.title)}</span>${d ? `<span class="ok">Done</span>` : ""}</a></li>`;
   }
   $("#nav").innerHTML = html;
-  $("#progTxt").textContent = `${done.size} of ${chapters.length} chapters done`;
-  $("#progBar").style.width = (done.size / chapters.length * 100) + "%";
+  $("#progTxt").textContent = `${doneCount()} of ${lessons.length} chapters done`;
+  $("#progBar").style.width = (doneCount() / lessons.length * 100) + "%";
+}
+function link(sel, c, text){ const a = $(sel); a.hidden = !c; if (c){ a.href = "#" + c.id; if (text) a.textContent = text; else a.setAttribute("aria-label", label(c)); } }
+function showFlash(){
+  const f = $("#flash"), was = lessons.find(c => c.id === flash);
+  f.hidden = !was;
+  if (!was) return;
+  const all = doneCount() === lessons.length;
+  f.innerHTML = `<span class="tick" aria-hidden="true">✓</span><span><b>Chapter ${was.num} completed: ${esc(was.title)}</b><br>${all ? `That's all ${lessons.length} chapters. You've finished the guide.` : `${doneCount()} of ${lessons.length} chapters done.`}</span><button class="linkbtn" type="button">Undo</button>`;
+  f.querySelector("button").addEventListener("click", () => { setDone(was.id, false); if (location.hash === "#" + was.id) show(); else location.hash = was.id; });
 }
 function show(){
   const id = (location.hash || "#start").slice(1);
@@ -81,27 +99,39 @@ function show(){
     if (id.startsWith("g-")) { idx = chapters.findIndex(c => c.id === "glossary"); }
     else idx = 0;
   }
-  const c = chapters[idx];
+  const c = chapters[idx], isDone = !!c.num && done.has(c.id);
   chapters.forEach(x => x.el.hidden = x !== c);
   $$("#nav a").forEach(a => { if (a.dataset.id === c.id) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   const prev = chapters[idx-1], next = chapters[idx+1];
-  $("#prevBtn").hidden = !prev; if (prev){ $("#prevBtn").href = "#"+prev.id; $("#prevBtn").textContent = "← " + prev.title; }
-  $("#nextBtn").hidden = !next; if (next){ $("#nextBtn").href = "#"+next.id; $("#nextBtn").textContent = next.title + " →"; }
-  $("#doneBtn").textContent = done.has(c.id) ? "✓ Done" : "Mark chapter done";
-  $("#doneBtn").dataset.id = c.id;
-  $("#chfoot").classList.toggle("wide", c.el.classList.contains("wide"));
-  $("#curTitle").textContent = c.title;
+  link("#topPrev", prev); link("#topNext", next);
+  link("#prevBtn", prev, prev && "← " + label(prev));
+  link("#nextBtn", next, next && (c.num && !isDone ? "Skip to " : "Next: ") + label(next) + " →");
+  $("#nextBtn").classList.toggle("primary", isDone);
+  $("#posTxt").textContent = c.num ? `Chapter ${c.num} of ${lessons.length}` : "Reference";
+  $("#posDone").hidden = $("#doneBar").hidden = !isDone;
+  $("#doneBtn").hidden = !c.num || isDone;
+  if (c.num){
+    const to = afterDone(c);
+    $("#doneBtn").textContent = to ? `✓ Mark done and go to ${label(to)} →` : "✓ Mark done and finish the guide";
+  }
+  $("#doneBtn").dataset.id = $("#undoneBtn").dataset.id = c.id;
+  for (const s of ["#chfoot", "#chtop"]) $(s).classList.toggle("wide", c.el.classList.contains("wide"));
+  $("#curTitle").textContent = label(c);
   $("#rail").classList.remove("open");
   hidePop();
+  const landed = flash; showFlash(); flash = null;
   if (id.startsWith("g-")) { const t = document.getElementById(id); if (t) t.scrollIntoView({block:"center"}); }
   else window.scrollTo(0,0);
-  if (c.id === "sandbox") setTimeout(() => $("#sbIn").focus({preventScroll:true}), 50);
+  if (landed) $("#flash").focus({preventScroll:true});
+  else if (c.id === "sandbox") setTimeout(() => $("#sbIn").focus({preventScroll:true}), 50);
 }
+function setDone(id, on){ on ? done.add(id) : done.delete(id); store.set("gfg-done", [...done]); buildNav(); }
 $("#doneBtn").addEventListener("click", e => {
-  const id = e.currentTarget.dataset.id;
-  done.has(id) ? done.delete(id) : done.add(id);
-  store.set("gfg-done", [...done]); buildNav(); show();
+  const c = lessons.find(x => x.id === e.currentTarget.dataset.id), to = afterDone(c);
+  setDone(c.id, true); flash = c.id;
+  if (to) location.hash = to.id; else show(); // changing the hash runs show()
 });
+$("#undoneBtn").addEventListener("click", e => { setDone(e.currentTarget.dataset.id, false); show(); });
 $("#menuBtn").addEventListener("click", () => $("#rail").classList.toggle("open"));
 addEventListener("hashchange", show);
 
